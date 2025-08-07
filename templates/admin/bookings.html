@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Все бронирования - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Все бронирования</h1>
+    <p style="color: #666;">Просмотр всех бронирований в системе</p>
+</div>
+
+{% if bookings %}
+    <div class="card">
+        {% for booking in bookings %}
+            <div style="border-bottom: 1px solid var(--border-color); padding: 1.5rem 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <h3 style="margin-bottom: 0.5rem; font-size: 1.25rem;">{{ booking.client_name }}</h3>
+                        <p style="color: #666; margin-bottom: 0.5rem;">
+                            <strong>Инструктор:</strong> {{ booking.time_slot.instructor.name }}
+                        </p>
+                        <p style="color: #666; margin-bottom: 0.5rem;">
+                            <strong>Дата и время:</strong> {{ booking.time_slot.date.strftime('%d.%m.%Y') }} {{ booking.time_slot.start_time.strftime('%H:%M') }} - {{ booking.time_slot.end_time.strftime('%H:%M') }}
+                        </p>
+                        <p style="color: #666; margin-bottom: 0.5rem;">
+                            <strong>Телефон:</strong> {{ booking.client_phone }}
+                        </p>
+                        {% if booking.client_email %}
+                            <p style="color: #666; margin-bottom: 0.5rem;">
+                                <strong>Email:</strong> {{ booking.client_email }}
+                            </p>
+                        {% endif %}
+                        {% if booking.notes %}
+                            <p style="color: #666; margin-bottom: 0.5rem;">
+                                <strong>Заметки:</strong> {{ booking.notes }}
+                            </p>
+                        {% endif %}
+                        <p style="color: #666; margin-bottom: 0; font-size: 0.9rem;">
+                            <strong>Создано:</strong> {{ booking.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        </p>
+                    </div>
+                    <div style="text-align: right; margin-left: 2rem;">
+                        <span style="padding: 0.5rem 1rem; background: var(--primary-color); color: white; 
+                                   border-radius: 4px; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem;">
+                            {{ booking.status }}
+                        </span>
+                        <br>
+                        <a href="{{ url_for('admin.booking_detail', booking_id=booking.id) }}" 
+                           class="btn btn-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center" style="padding: 4rem 0;">
+        <h2 style="margin-bottom: 1rem;">Бронирования не найдены</h2>
+        <p style="color: #666;">В системе пока нет бронирований.</p>
+    </div>
+{% endif %}
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Вернуться к дашборду</a>
+</div>
+{% endblock %} 

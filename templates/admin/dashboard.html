@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Админ панель - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Админ панель</h1>
+    <p style="color: #666;">Управление системой</p>
+</div>
+
+<div class="grid grid-3 mb-4">
+    <div class="card text-center">
+        <h3 style="font-size: 2rem; color: var(--primary-color); margin-bottom: 0.5rem;">{{ total_instructors }}</h3>
+        <p style="color: #666; margin-bottom: 0;">Инструкторов</p>
+    </div>
+    
+    <div class="card text-center">
+        <h3 style="font-size: 2rem; color: var(--success-color); margin-bottom: 0.5rem;">{{ total_bookings }}</h3>
+        <p style="color: #666; margin-bottom: 0;">Всего бронирований</p>
+    </div>
+    
+    <div class="card text-center">
+        <h3 style="font-size: 2rem; color: var(--warning-color); margin-bottom: 0.5rem;">{{ today_bookings }}</h3>
+        <p style="color: #666; margin-bottom: 0;">Бронирований сегодня</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Последние бронирования</h2>
+        </div>
+        
+        {% if recent_bookings %}
+            {% for booking in recent_bookings %}
+                <div style="border-bottom: 1px solid var(--border-color); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem;">{{ booking.client_name }}</h4>
+                            <p style="color: #666; margin-bottom: 0.25rem;">
+                                {{ booking.time_slot.instructor.name }} • {{ booking.time_slot.date.strftime('%d.%m.%Y') }} {{ booking.time_slot.start_time.strftime('%H:%M') }}
+                            </p>
+                            <p style="color: #666; margin-bottom: 0; font-size: 0.9rem;">
+                                {{ booking.client_phone }}
+                            </p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="padding: 0.25rem 0.75rem; background: var(--primary-color); color: white; 
+                                       border-radius: 4px; font-size: 0.9rem;">
+                                {{ booking.status }}
+                            </span>
+                            <br>
+                            <a href="{{ url_for('admin.booking_detail', booking_id=booking.id) }}" 
+                               style="font-size: 0.9rem; color: var(--primary-color); text-decoration: none;">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">Нет бронирований</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Быстрые действия</h2>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <a href="{{ url_for('admin.instructors') }}" class="btn btn-secondary">
+                👥 Управление инструкторами
+            </a>
+            
+            <a href="{{ url_for('admin.bookings') }}" class="btn btn-secondary">
+                📋 Все бронирования
+            </a>
+            
+            <a href="{{ url_for('admin.registration_links') }}" class="btn btn-secondary">
+                🔗 Ссылки для регистрации
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

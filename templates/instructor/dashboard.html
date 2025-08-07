@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">
+        Добро пожаловать, {{ instructor.name }}!
+    </h1>
+    <p style="color: #666; font-size: 1.1rem;">Управляйте своим расписанием и бронированиями</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Сегодняшние занятия</h2>
+        </div>
+        
+        {% if today_slots %}
+            {% for slot in today_slots %}
+                <div style="border-bottom: 1px solid var(--border-color); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem;">
+                                {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}
+                            </h4>
+                            {% if slot.booking %}
+                                <p style="color: #666; margin-bottom: 0;">
+                                    {{ slot.booking.client_name }} • {{ slot.booking.client_phone }}
+                                </p>
+                            {% else %}
+                                <p style="color: var(--primary-color); margin-bottom: 0;">Свободно</p>
+                            {% endif %}
+                        </div>
+                        {% if slot.booking %}
+                            <span style="padding: 0.25rem 0.75rem; background: var(--success-color); color: white; 
+                                       border-radius: 4px; font-size: 0.9rem;">
+                                Забронировано
+                            </span>
+                        {% else %}
+                            <span style="padding: 0.25rem 0.75rem; background: var(--warning-color); color: white; 
+                                       border-radius: 4px; font-size: 0.9rem;">
+                                Свободно
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">Нет занятий на сегодня</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Ближайшие бронирования</h2>
+        </div>
+        
+        {% if upcoming_bookings %}
+            {% for booking in upcoming_bookings %}
+                <div style="border-bottom: 1px solid var(--border-color); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem;">{{ booking.client_name }}</h4>
+                            <p style="color: #666; margin-bottom: 0.25rem;">
+                                {{ booking.time_slot.date.strftime('%d.%m.%Y') }} {{ booking.time_slot.start_time.strftime('%H:%M') }}
+                            </p>
+                            <p style="color: #666; margin-bottom: 0; font-size: 0.9rem;">
+                                {{ booking.client_phone }}
+                            </p>
+                        </div>
+                        <span style="padding: 0.25rem 0.75rem; background: var(--primary-color); color: white; 
+                                   border-radius: 4px; font-size: 0.9rem;">
+                            {{ booking.status }}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">Нет предстоящих бронирований</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid grid-3" style="margin-top: 2rem;">
+    <a href="{{ url_for('instructor.profile') }}" class="card" style="text-decoration: none; color: inherit;">
+        <h3 style="margin-bottom: 0.5rem;">👤 Профиль</h3>
+        <p style="color: #666; margin-bottom: 0;">Управляйте своими данными</p>
+    </a>
+    
+    <a href="{{ url_for('instructor.time_slots') }}" class="card" style="text-decoration: none; color: inherit;">
+        <h3 style="margin-bottom: 0.5rem;">📅 Расписание</h3>
+        <p style="color: #666; margin-bottom: 0;">Добавляйте свободное время</p>
+    </a>
+    
+    <a href="{{ url_for('public.instructor_page', instructor_id=instructor.id) }}" class="card" style="text-decoration: none; color: inherit;">
+        <h3 style="margin-bottom: 0.5rem;">🌐 Публичная страница</h3>
+        <p style="color: #666; margin-bottom: 0;">Посмотрите как видят вас клиенты</p>
+    </a>
+</div>
+{% endblock %} 

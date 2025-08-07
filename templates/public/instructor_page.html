@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ instructor.name }} - AutoCRM{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="card mb-4">
+        <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem;">
+            {% if instructor.photo_url %}
+                <img src="{{ instructor.photo_url }}" alt="{{ instructor.name }}" 
+                     style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--primary-color); 
+                           display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 2rem;">
+                    {{ instructor.name[0] }}
+                </div>
+            {% endif %}
+            <div>
+                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    {{ instructor.name }}
+                </h1>
+                <p style="font-size: 1.2rem; color: #666; margin-bottom: 0.5rem;">
+                    {{ instructor.experience_years }} лет опыта
+                </p>
+                <p style="font-size: 1.1rem; font-weight: 600; color: var(--primary-color); margin-bottom: 0.5rem;">
+                    {{ "%.0f"|format(instructor.hourly_rate) }} ₽/час
+                </p>
+                <p style="color: #666;">📞 {{ instructor.phone }}</p>
+            </div>
+        </div>
+        
+        {% if instructor.bio %}
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <h3 style="margin-bottom: 1rem;">О себе</h3>
+                <p style="color: #666; line-height: 1.6;">{{ instructor.bio }}</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Доступное время</h2>
+        </div>
+        
+        {% if available_slots %}
+            <div class="grid grid-2">
+                {% for slot in available_slots %}
+                    <div class="card" style="margin-bottom: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">
+                                    {{ slot.date.strftime('%d.%m.%Y') }}
+                                </h4>
+                                <p style="color: #666; margin-bottom: 0;">
+                                    {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}
+                                </p>
+                            </div>
+                            <a href="{{ url_for('public.book_slot', slot_id=slot.id) }}" 
+                               class="btn btn-primary">Забронировать</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Нет доступного времени</h3>
+                <p style="color: #666;">В данный момент нет свободных слотов для бронирования.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

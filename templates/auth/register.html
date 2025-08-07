@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - AutoCRM{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; padding: 2rem 0;">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title text-center">Регистрация инструктора</h1>
+        </div>
+        
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-input") }}
+                {% if form.email.errors %}
+                    {% for error in form.email.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-input") }}
+                {% if form.password.errors %}
+                    {% for error in form.password.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.password2.label(class="form-label") }}
+                {{ form.password2(class="form-input") }}
+                {% if form.password2.errors %}
+                    {% for error in form.password2.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-input") }}
+                {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.phone.label(class="form-label") }}
+                {{ form.phone(class="form-input") }}
+                {% if form.phone.errors %}
+                    {% for error in form.phone.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.experience_years.label(class="form-label") }}
+                {{ form.experience_years(class="form-input") }}
+                {% if form.experience_years.errors %}
+                    {% for error in form.experience_years.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.bio.label(class="form-label") }}
+                {{ form.bio(class="form-input form-textarea") }}
+                {% if form.bio.errors %}
+                    {% for error in form.bio.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.hourly_rate.label(class="form-label") }}
+                {{ form.hourly_rate(class="form-input") }}
+                {% if form.hourly_rate.errors %}
+                    {% for error in form.hourly_rate.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.submit(class="btn btn-primary", style="width: 100%;") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} 

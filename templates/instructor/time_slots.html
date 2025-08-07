@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Расписание - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Расписание</h1>
+    <p style="color: #666;">Добавляйте свободное время для занятий</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Добавить время</h2>
+        </div>
+        
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.date.label(class="form-label") }}
+                {{ form.date(class="form-input", type="date") }}
+                {% if form.date.errors %}
+                    {% for error in form.date.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.start_time.label(class="form-label") }}
+                {{ form.start_time(class="form-input", type="time") }}
+                {% if form.start_time.errors %}
+                    {% for error in form.start_time.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.end_time.label(class="form-label") }}
+                {{ form.end_time(class="form-input", type="time") }}
+                {% if form.end_time.errors %}
+                    {% for error in form.end_time.errors %}
+                        <div class="alert alert-error">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Ваше расписание</h2>
+        </div>
+        
+        {% if time_slots %}
+            {% for slot in time_slots %}
+                <div style="border-bottom: 1px solid var(--border-color); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem;">
+                                {{ slot.date.strftime('%d.%m.%Y') }}
+                            </h4>
+                            <p style="color: #666; margin-bottom: 0;">
+                                {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            {% if slot.booking %}
+                                <span style="padding: 0.25rem 0.75rem; background: var(--success-color); color: white; 
+                                           border-radius: 4px; font-size: 0.9rem;">
+                                    Забронировано
+                                </span>
+                            {% else %}
+                                <span style="padding: 0.25rem 0.75rem; background: var(--warning-color); color: white; 
+                                           border-radius: 4px; font-size: 0.9rem;">
+                                    Свободно
+                                </span>
+                            {% endif %}
+                            
+                            {% if not slot.booking %}
+                                <form method="POST" action="{{ url_for('instructor.delete_time_slot', slot_id=slot.id) }}" 
+                                      style="display: inline;">
+                                    <button type="submit" class="btn btn-danger" 
+                                            style="padding: 0.25rem 0.75rem; font-size: 0.9rem;"
+                                            onclick="return confirm('Удалить этот временной слот?')">
+                                        Удалить
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">Нет добавленного времени</p>
+        {% endif %}
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('instructor.dashboard') }}" class="btn btn-secondary">Вернуться к дашборду</a>
+</div>
+{% endblock %} 

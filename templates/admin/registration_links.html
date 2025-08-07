@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Ссылки для регистрации - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Ссылки для регистрации</h1>
+    <p style="color: #666;">Создавайте одноразовые ссылки для регистрации новых инструкторов</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Создать новую ссылку</h2>
+        </div>
+        
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <p style="color: #666; margin-bottom: 1rem;">
+                Созданная ссылка будет действительна 24 часа
+            </p>
+            <div class="form-group">
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Все ссылки</h2>
+        </div>
+        
+        {% if links %}
+            {% for link in links %}
+                <div style="border-bottom: 1px solid var(--border-color); padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem;">
+                                {{ link.token[:20] }}...
+                            </h4>
+                            <p style="color: #666; margin-bottom: 0.25rem;">
+                                Создана: {{ link.created_at.strftime('%d.%m.%Y %H:%M') }}
+                            </p>
+                            <p style="color: #666; margin-bottom: 0; font-size: 0.9rem;">
+                                Истекает: {{ link.expires_at.strftime('%d.%m.%Y %H:%M') }}
+                            </p>
+                        </div>
+                        <div style="text-align: right;">
+                            {% if link.is_used %}
+                                <span style="padding: 0.25rem 0.75rem; background: var(--success-color); color: white; 
+                                           border-radius: 4px; font-size: 0.9rem;">
+                                    Использована
+                                </span>
+                            {% elif link.is_expired() %}
+                                <span style="padding: 0.25rem 0.75rem; background: var(--error-color); color: white; 
+                                           border-radius: 4px; font-size: 0.9rem;">
+                                    Истекла
+                                </span>
+                            {% else %}
+                                <span style="padding: 0.25rem 0.75rem; background: var(--warning-color); color: white; 
+                                           border-radius: 4px; font-size: 0.9rem;">
+                                    Активна
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if not link.is_used and not link.is_expired() %}
+                        <div style="margin-top: 1rem;">
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">Ссылка для регистрации:</p>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <input type="text" value="{{ request.host_url }}register/{{ link.token }}" 
+                                       style="flex: 1; padding: 0.5rem; border: 1px solid var(--border-color); 
+                                              border-radius: 4px; font-size: 0.9rem;" readonly>
+                                <button type="button" onclick="copyToClipboard(this.previousElementSibling)" 
+                                        class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                    Копировать
+                                </button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">Нет созданных ссылок</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function copyToClipboard(input) {
+    input.select();
+    document.execCommand('copy');
+    
+    const button = input.nextElementSibling;
+    const originalText = button.textContent;
+    button.textContent = 'Скопировано!';
+    button.style.background = 'var(--success-color)';
+    
+    setTimeout(() => {
+        button.textContent = originalText;
+        button.style.background = '';
+    }, 2000);
+}
+</script>
+{% endblock %} 

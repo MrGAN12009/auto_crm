@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Бронирование - AutoCRM{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">Детали бронирования</h1>
+    <p style="color: #666;">Информация о бронировании</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Информация о клиенте</h2>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">{{ booking.client_name }}</h3>
+            
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Телефон:</strong> {{ booking.client_phone }}
+            </p>
+            
+            {% if booking.client_email %}
+                <p style="color: #666; margin-bottom: 0.5rem;">
+                    <strong>Email:</strong> {{ booking.client_email }}
+                </p>
+            {% endif %}
+            
+            {% if booking.notes %}
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+                    <h4 style="margin-bottom: 0.5rem;">Заметки</h4>
+                    <p style="color: #666; line-height: 1.6;">{{ booking.notes }}</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Статус:</strong> 
+                <span style="padding: 0.25rem 0.75rem; background: var(--primary-color); color: white; 
+                           border-radius: 4px; font-size: 0.9rem;">
+                    {{ booking.status }}
+                </span>
+            </p>
+            <p style="color: #666; margin-bottom: 0;">
+                <strong>Создано:</strong> {{ booking.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Информация о занятии</h2>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">{{ booking.time_slot.instructor.name }}</h3>
+            
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Дата:</strong> {{ booking.time_slot.date.strftime('%d.%m.%Y') }}
+            </p>
+            
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Время:</strong> {{ booking.time_slot.start_time.strftime('%H:%M') }} - {{ booking.time_slot.end_time.strftime('%H:%M') }}
+            </p>
+            
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Стоимость:</strong> {{ "%.0f"|format(booking.time_slot.instructor.hourly_rate) }} ₽/час
+            </p>
+            
+            <p style="color: #666; margin-bottom: 0.5rem;">
+                <strong>Телефон инструктора:</strong> {{ booking.time_slot.instructor.phone }}
+            </p>
+        </div>
+        
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <h4 style="margin-bottom: 1rem;">Управление статусом</h4>
+            <form method="POST" action="{{ url_for('admin.update_booking_status', booking_id=booking.id) }}">
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    <button type="submit" name="status" value="pending" 
+                            class="btn btn-secondary" 
+                            {% if booking.status == 'pending' %}style="background: var(--primary-color); color: white;"{% endif %}>
+                        Ожидает
+                    </button>
+                    <button type="submit" name="status" value="confirmed" 
+                            class="btn btn-secondary"
+                            {% if booking.status == 'confirmed' %}style="background: var(--success-color); color: white;"{% endif %}>
+                        Подтверждено
+                    </button>
+                    <button type="submit" name="status" value="cancelled" 
+                            class="btn btn-secondary"
+                            {% if booking.status == 'cancelled' %}style="background: var(--error-color); color: white;"{% endif %}>
+                        Отменено
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('admin.bookings') }}" class="btn btn-secondary">Назад к списку</a>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Вернуться к дашборду</a>
+</div>
+{% endblock %} 
